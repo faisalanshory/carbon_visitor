@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitors Carbon Footprint</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Mapbox GL JS -->
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.14.1/mapbox-gl.css" rel="stylesheet">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.14.1/mapbox-gl.js"></script>
+    
+    <!-- Turf.js for geospatial calculations -->
+    <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
+    
+    <!-- PapaParse for CSV parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="app-wrapper" style="width: 100%; height: 100vh; position: relative; overflow: hidden;">
+        <!-- Floating Particles -->
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Constellation Map - Indonesia Shape -->
+    <div class="constellation-map">
+        <!-- Sumatra -->
+        <div class="star" data-region="sumatra" style="top: 25%; left: 15%;"></div>
+        <div class="star" data-region="sumatra" style="top: 30%; left: 12%;"></div>
+        <div class="star" data-region="sumatra" style="top: 35%; left: 10%;"></div>
+        <div class="star" data-region="sumatra" style="top: 40%; left: 8%;"></div>
+        <div class="star" data-region="sumatra" style="top: 45%; left: 7%;"></div>
+        
+        <!-- Java -->
+        <div class="star" data-region="java" style="top: 55%; left: 25%;"></div>
+        <div class="star" data-region="java" style="top: 57%; left: 30%;"></div>
+        <div class="star" data-region="java" style="top: 58%; left: 35%;"></div>
+        <div class="star" data-region="java" style="top: 59%; left: 40%;"></div>
+        
+        <!-- Kalimantan -->
+        <div class="star" data-region="kalimantan" style="top: 20%; left: 35%;"></div>
+        <div class="star" data-region="kalimantan" style="top: 25%; left: 40%;"></div>
+        <div class="star" data-region="kalimantan" style="top: 30%; left: 42%;"></div>
+        <div class="star" data-region="kalimantan" style="top: 35%; left: 45%;"></div>
+        <div class="star" data-region="kalimantan" style="top: 40%; left: 47%;"></div>
+        <div class="star" data-region="kalimantan" style="top: 45%; left: 44%;"></div>
+        
+        <!-- Sulawesi -->
+        <div class="star" data-region="sulawesi" style="top: 25%; left: 55%;"></div>
+        <div class="star" data-region="sulawesi" style="top: 30%; left: 57%;"></div>
+        <div class="star" data-region="sulawesi" style="top: 35%; left: 59%;"></div>
+        <div class="star" data-region="sulawesi" style="top: 40%; left: 56%;"></div>
+        <div class="star" data-region="sulawesi" style="top: 45%; left: 58%;"></div>
+        
+        <!-- Papua -->
+        <div class="star" data-region="papua" style="top: 30%; left: 75%;"></div>
+        <div class="star" data-region="papua" style="top: 35%; left: 80%;"></div>
+        <div class="star" data-region="papua" style="top: 40%; left: 85%;"></div>
+        <div class="star" data-region="papua" style="top: 45%; left: 82%;"></div>
+        
+        <!-- Nusa Tenggara -->
+        <div class="star" data-region="nusa" style="top: 60%; left: 45%;"></div>
+        <div class="star" data-region="nusa" style="top: 62%; left: 50%;"></div>
+        <div class="star" data-region="nusa" style="top: 64%; left: 55%;"></div>
+        
+        <!-- Maluku -->
+        <div class="star" data-region="maluku" style="top: 35%; left: 65%;"></div>
+        <div class="star" data-region="maluku" style="top: 40%; left: 68%;"></div>
+        <div class="star" data-region="maluku" style="top: 45%; left: 70%;"></div>
+    </div>
+
+    <div class="container">
+        <!-- Map container -->
+        <div id="map"></div>
+        
+        <!-- Main Title -->
+        <div class="main-title">
+            <h1>Visitors Carbon Footprint</h1>
+            <p>Interactive visualization of visitor carbon emissions from global events</p>
+        </div>
+        
+        <!-- Global Statistics -->
+        <div class="export-stats">
+            <div class="stat-item" id="total-visitors-stat">
+                <div class="stat-label">Total Visitors</div>
+                <div class="stat-value" id="total-visitors-value">199</div>
+            </div>
+            <div class="stat-item" id="total-emission-stat">
+                <div class="stat-label">Total Carbon Emission</div>
+                <div class="stat-value" id="total-emission-value">172,475.00</div>
+                <div class="stat-unit">kg CO₂</div>
+            </div>
+            <div class="stat-item" id="avg-emission-stat">
+                <div class="stat-label">Average Per Visitor</div>
+                <div class="stat-value" id="avg-emission-value">866.71</div>
+                <div class="stat-unit">kg CO₂</div>
+            </div>
+            <div class="stat-item" id="highest-emission-stat">
+                <div class="stat-label">Highest Emission</div>
+                <div class="stat-value" id="highest-emission-value">1,820.00</div>
+                <div class="stat-unit">kg CO₂</div>
+            </div>
+            <div class="stat-item" id="trees-needed-stat">
+                <div class="stat-label">Trees Needed</div>
+                <div class="stat-value" id="trees-needed-value">6,899.00</div>
+                <div class="stat-unit">to offset</div>
+            </div>
+        </div>
+        
+        <!-- Legend (Left side) -->
+        <div class="legend">
+            <div class="legend-title">Number of Visitors</div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #3498db;"></div>
+                <div class="legend-label">< 10 Visitors</div>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #2ecc71;"></div>
+                <div class="legend-label">10 - 50 Visitors</div>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #f1c40f;"></div>
+                <div class="legend-label">50 - 100 Visitors</div>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #e74c3c;"></div>
+                <div class="legend-label">> 100 Visitors</div>
+            </div>
+        </div>
+        
+        <!-- Export Data Table (Right side) -->
+        <div class="data-info">
+            <div class="info-header">
+                <div class="info-title">Visitor Carbon Footprint Data</div>
+                <button id="download-csv-btn" class="download-btn">
+                    <span class="download-icon">📥</span>
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="data-table" id="export-data-table">
+                    <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Name</th>
+                                <th>Org</th>
+                                <th>Emission<br>(kg CO2)</th>
+                                <th>Tree</th>
+                            </tr>
+                        </thead>
+                    <tbody id="export-table-body">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Running Text Notification -->
+        <div id="running-text-container" class="running-text-container" style="display: none;">
+            <div id="running-text" class="running-text">
+                <span id="running-text-content"></span>
+            </div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="bottom-controls">
+            <div class="main-toggle">
+                <div class="toggle-option active" id="visualization-toggle">
+                    <span class="toggle-text">Visualization</span>
+                </div>
+                <div class="toggle-option" id="form-toggle">
+                    <span class="toggle-text">Fill a Form</span>
+                </div>
+            </div>
+            <button id="reset-view-btn" class="reset-view-btn" title="Reset View">
+                <svg class="reset-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                    <path d="M21 3v5h-5" />
+                    <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                    <path d="M3 21v-5h5" />
+                </svg>
+                <span class="reset-text">Reset View</span>
+            </button>
+
+        </div>
+        
+
+        
+        <!-- Country info panel -->
+        <div id="country-info">
+            <div class="country-info-header">
+                <h2 class="country-info-title">Country Information</h2>
+                <button id="close-country-info" class="close-button">×</button>
+            </div>
+            <div id="country-info-content"></div>
+        </div>
+        
+        <!-- Loading indicator -->
+        <div id="loading">
+            <div>
+                <div class="loading-spinner"></div>
+                <div class="loading-text">Loading data...</div>
+            </div>
+        </div>
+        
+        <!-- Form Modal Overlay -->
+        <div id="form-overlay" class="form-overlay" style="display: none;">
+            <div class="form-modal">
+                <div class="form-header">
+                    <h2>Registration Form</h2>
+                    <button id="close-form" class="close-button">×</button>
+                </div>
+                <form id="registration-form" class="registration-form">
+                    <div class="form-group">
+                        <label for="nama">Nama *</label>
+                        <input type="text" id="nama" name="nama" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="iso_country">Country *</label>
+                        <select id="iso_country" name="iso_country" required>
+                            <option value="">Select Country...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="airport_name">Airport Name *</label>
+                        <select id="airport_name" name="airport_name" required disabled>
+                            <option value="">Select Country first...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="organization">Organization *</label>
+                        <input type="text" id="organization" name="organization" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="position">Position (Optional)</label>
+                        <input type="text" id="position" name="position">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="cancel-form" class="cancel-btn">Cancel</button>
+                        <button type="submit" class="submit-btn">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification" class="notification">
+        <div class="notification-header">
+            <div class="notification-icon"></div>
+            <div class="notification-title"></div>
+            <button class="notification-close" onclick="hideNotification()">&times;</button>
+        </div>
+        <div class="notification-content">
+            <div class="notification-details"></div>
+        </div>
+    </div>
+    
+
+    
+    <!-- JavaScript files -->
+    <script src="js/dataManager.js"></script>
+    <script src="js/statsManager.js"></script>
+    <script src="js/mapConfig.js"></script>
+    <script src="js/visualization.js"></script>
+    <script src="js/eventHandlers.js"></script>
+    <script src="js/main.js"></script>
+    
+
+    </div>
+</body>
+</html>
